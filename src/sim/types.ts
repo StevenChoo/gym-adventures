@@ -132,4 +132,6 @@ export interface WeekSummary {
   week: number;
   days: DayKind[];
   deltas: Record<string, number>;
+  /** Online only: the Monday (YYYY-MM-DD, town time) from which the week is shown. */
+  release?: string;
 }
