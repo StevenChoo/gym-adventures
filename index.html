@@ -11,9 +11,17 @@
     <div id="app">
       <header class="top">
         <h1>GYM ADVENTURES</h1>
-        <span class="tag">Phase 1 prototype</span>
+        <span id="mode-tag" class="tag"></span>
       </header>
-      <main>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <section id="setup" hidden>
+        <div id="offline-note" class="season-banner" hidden>
+          <h2>The online town cannot be reached</h2>
+          <p id="offline-msg"></p>
+          <p><button id="retry">TRY AGAIN</button> <button id="go-offline" class="secondary">PLAY OFFLINE INSTEAD</button></p>
+        </div>
+      </section>
+      <main id="app-main">
         <section class="stage-col">
           <div id="stage"></div>
           <div class="actions">
@@ -27,10 +35,12 @@
           <nav class="tabs">
             <button data-tab="plan">PLAN</button>
             <button data-tab="story">STORY</button>
+            <button data-tab="town">TOWN</button>
             <button data-tab="athlete">ATHLETE</button>
           </nav>
           <div id="tab-plan" class="tab"></div>
           <div id="tab-story" class="tab" hidden></div>
+          <div id="tab-town" class="tab" hidden></div>
           <div id="tab-athlete" class="tab" hidden></div>
         </section>
       </main>
@@ -38,11 +48,16 @@
         <form method="dialog" class="create">
           <h2 id="create-title">NEW ATHLETE</h2>
           <p class="help">Pick your athlete. The name is random, so nothing personal ever goes into the game.</p>
+          <div class="mode-pick" role="radiogroup" aria-label="Where to play">
+            <button type="button" class="mode" data-mode="online" role="radio">🌍 ONLINE TOWN</button>
+            <button type="button" class="mode" data-mode="offline" role="radio">🏠 OFFLINE</button>
+          </div>
+          <p id="mode-help" class="help"></p>
           <div class="sex-pick" role="radiogroup" aria-label="Athlete">
             <button type="button" class="sex" data-sex="male" role="radio"><canvas data-preview="male"></canvas><span>MALE</span></button>
             <button type="button" class="sex" data-sex="female" role="radio"><canvas data-preview="female"></canvas><span>FEMALE</span></button>
           </div>
-          <div class="name-row">
+          <div id="name-row" class="name-row">
             <span id="create-name" class="name-display"></span>
             <button type="button" id="reroll" class="secondary" title="Another name">🎲 NEW NAME</button>
           </div>
@@ -52,7 +67,18 @@
           </div>
         </form>
       </dialog>
-      <footer>Saved in this browser. Tap a highlight to skip it.</footer>
+      <dialog id="share-dialog" aria-labelledby="share-title">
+        <form method="dialog" class="create">
+          <h2 id="share-title">PRIVATE LINK</h2>
+          <p id="share-text" class="help"></p>
+          <input id="share-link" class="share-link" readonly aria-label="Private link" />
+          <div class="create-actions">
+            <button type="button" id="share-close" class="secondary">CLOSE</button>
+            <button type="button" id="share-copy">COPY</button>
+          </div>
+        </form>
+      </dialog>
+      <footer>No account, no personal data. Tap a highlight to skip it.</footer>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

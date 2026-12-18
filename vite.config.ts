@@ -4,4 +4,6 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   build: { target: 'es2022', chunkSizeWarningLimit: 2000 },
+  // Workers Builds sets WORKERS_CI_BRANCH: main talks to the production server, other branches to staging.
+  define: { __BUILD_BRANCH__: JSON.stringify(process.env.WORKERS_CI_BRANCH ?? '') },
 });
