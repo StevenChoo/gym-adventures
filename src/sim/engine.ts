@@ -217,10 +217,13 @@ function runShared(a: SharedAssignment, c: Ctx): LogEntry {
 /** The id a shared entry will get, known before the week is played so both sides can link to each other. */
 export const sharedEntryId = (s: GameState, day: number, storylet: string) => `${s.season}-${s.week}-${day}-${storylet}`;
 
+const noop = () => {};
+/** Role conditions and weights never apply effects; this makes sure of it. */
+const NO_FX = { energy: noop, mood: noop, money: noop, stat: noop, slider: noop, injure: noop, heal: noop, rel: noop, flag: noop, bump: noop };
+
 /** A context for evaluating conditions before the week is played (for shared storylet roles). No effects, no randomness. */
 export function planningCtx(s: GameState, day: number): Ctx {
   const cal = calendarFor(s.week, day);
-  const noop = makeFx(structuredClone(s), {});
   return {
     ...pronouns(s.athlete.sex ?? 'male'),
     s,
@@ -231,7 +234,7 @@ export function planningCtx(s: GameState, day: number): Ctx {
     abs: absWeek(s),
     day_kind: cal ? 'event' : s.plan[day],
     rng: makeRng(0),
-    fx: noop,
+    fx: NO_FX,
     f: (k) => s.flags[k] ?? 0,
     has: (q) => s.athlete.quirks.includes(q),
     pendingInjury: false,
