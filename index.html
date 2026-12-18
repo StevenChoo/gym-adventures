@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Coach an amateur athlete: plan the week, set the personality, watch what happens." />
+    <title>Gym Adventures</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏋️</text></svg>" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="top">
+        <h1>GYM ADVENTURES</h1>
+        <span class="tag">Phase 1 prototype</span>
+      </header>
+      <main>
+        <section class="stage-col">
+          <div id="stage"></div>
+          <div class="actions">
+            <button id="play">PLAY WEEK ▶</button>
+            <button id="skip" class="secondary" hidden>SKIP ▶▶</button>
+            <button id="dev" class="secondary" hidden>SIM SEASON</button>
+          </div>
+          <div id="bars"></div>
+        </section>
+        <section id="panel" class="panel-col">
+          <nav class="tabs">
+            <button data-tab="plan">PLAN</button>
+            <button data-tab="story">STORY</button>
+            <button data-tab="athlete">ATHLETE</button>
+          </nav>
+          <div id="tab-plan" class="tab"></div>
+          <div id="tab-story" class="tab" hidden></div>
+          <div id="tab-athlete" class="tab" hidden></div>
+        </section>
+      </main>
+      <dialog id="create" aria-labelledby="create-title">
+        <form method="dialog" class="create">
+          <h2 id="create-title">NEW ATHLETE</h2>
+          <p class="help">Pick your athlete. The name is random, so nothing personal ever goes into the game.</p>
+          <div class="sex-pick" role="radiogroup" aria-label="Athlete">
+            <button type="button" class="sex" data-sex="male" role="radio"><canvas data-preview="male"></canvas><span>MALE</span></button>
+            <button type="button" class="sex" data-sex="female" role="radio"><canvas data-preview="female"></canvas><span>FEMALE</span></button>
+          </div>
+          <div class="name-row">
+            <span id="create-name" class="name-display"></span>
+            <button type="button" id="reroll" class="secondary" title="Another name">🎲 NEW NAME</button>
+          </div>
+          <div class="create-actions">
+            <button type="button" id="create-cancel" class="secondary">CANCEL</button>
+            <button type="button" id="create-start">START ▶</button>
+          </div>
+        </form>
+      </dialog>
+      <footer>Saved in this browser. Tap a highlight to skip it.</footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
