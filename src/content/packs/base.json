@@ -1,0 +1,2971 @@
+{
+ "id": "base",
+ "version": 1,
+ "minEngine": 1,
+ "snippets": {
+  "legsCallback": {
+   "if": {
+    ">=": [
+     "flag.legsSkipped",
+     2
+    ]
+   },
+   "then": " Aunt Ria asked, in front of everyone, why {his} legs look \"like a flamingo's.\""
+  },
+  "prCallback": {
+   "if": {
+    "flag": "prFailWeek"
+   },
+   "then": {
+    "join": [
+     " Someone asked about \"the bench thing\" from week ",
+     {
+      "num": {
+       "%": [
+        "flag.prFailWeek",
+        100
+       ]
+      }
+     },
+     ". Word travels."
+    ]
+   }
+  }
+ },
+ "storylets": [
+  {
+   "id": "pr-attempt",
+   "title": "PR Attempt",
+   "location": "gym",
+   "activities": [
+    "heavy"
+   ],
+   "cooldown": 2,
+   "weight": 6,
+   "when": {
+    "all": [
+     {
+      ">": [
+       "energy",
+       20
+      ]
+     },
+     {
+      "==": [
+       "injuryDays",
+       0
+      ]
+     }
+    ]
+   },
+   "options": [
+    {
+     "id": "send",
+     "driver": "recklessness",
+     "weight": {
+      "+": [
+       5,
+       "slider.recklessness",
+       {
+        "*": [
+         "slider.ego",
+         0.4
+        ]
+       }
+      ]
+     },
+     "steps": [
+      {
+       "let": "kg",
+       "num": {
+        "+": [
+         "benchPr",
+         {
+          "if": {
+           ">": [
+            "slider.recklessness",
+            60
+           ]
+          },
+          "then": 7.5,
+          "else": 2.5
+         }
+        ]
+       }
+      },
+      {
+       "if": {
+        "canLift": "var.kg"
+       },
+       "then": [
+        {
+         "fx": "benchPr",
+         "kg": "var.kg"
+        },
+        {
+         "fx": "mood",
+         "n": 10
+        },
+        {
+         "fx": "slider",
+         "k": "ego",
+         "n": 2
+        },
+        {
+         "fx": "bump",
+         "k": "prs"
+        },
+        {
+         "tell": {
+          "text": "{n} loaded {kg} kg, told the whole gym to watch, and pressed it. New personal record. {He} has already updated {his} bio.",
+          "drama": 7,
+          "scene": {
+           "kind": "lift",
+           "location": "gym",
+           "caption": "{kg} KG. NEW PR. {He} has updated {his} bio.",
+           "lift": {
+            "kg": "var.kg",
+            "good": true
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "fx": "mood",
+         "n": -6
+        },
+        {
+         "fx": "flag",
+         "k": "prFailWeek",
+         "v": "abs"
+        },
+        {
+         "if": {
+          "chance": {
+           "+": [
+            0.15,
+            {
+             "/": [
+              "slider.recklessness",
+              400
+             ]
+            }
+           ]
+          }
+         },
+         "then": [
+          {
+           "fx": "injure",
+           "days": {
+            "int": [
+             5,
+             9
+            ]
+           },
+           "part": "shoulder"
+          },
+          {
+           "let": "extra",
+           "str": " {His} shoulder has filed a complaint."
+          }
+         ],
+         "else": [
+          {
+           "let": "extra",
+           "str": ""
+          }
+         ]
+        },
+        {
+         "tell": {
+          "text": "{n} went for {kg} kg. The bar went down fine. The bar did not come back up. Curl Guy helped {him} out from under it, which is somehow worse.{extra}",
+          "drama": 8,
+          "scene": {
+           "kind": "lift",
+           "location": "gym",
+           "caption": "{kg} KG. The bar went down. It did not come back up.",
+           "lift": {
+            "kg": "var.kg",
+            "good": false
+           },
+           "cast": [
+            "curlguy"
+           ]
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "stick",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline",
+       10,
+       0.8
+      ]
+     },
+     "steps": [
+      {
+       "fx": "stat",
+       "k": "technique",
+       "n": 0.6
+      },
+      {
+       "tell": {
+        "text": "The plan said 5×5 at 80%. {n} did 5×5 at 80%. Nobody clapped. {His} spreadsheet clapped.",
+        "drama": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mirror-selfie",
+   "title": "The Lighting Is Not It",
+   "location": "gym",
+   "activities": [
+    "heavy",
+    "technique"
+   ],
+   "when": {
+    "quirk": "mirrorChecker"
+   },
+   "options": [
+    {
+     "id": "post",
+     "driver": "ego",
+     "weight": {
+      "hi": [
+       "ego",
+       20
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": 4
+      },
+      {
+       "fx": "slider",
+       "k": "ego",
+       "n": 1
+      },
+      {
+       "tell": {
+        "text": "{n} spent 14 minutes between sets photographing {his} left bicep. The lighting was \"not it\" until it was. Three likes. One was {his} mum.",
+        "drama": 3,
+        "scene": {
+         "kind": "card",
+         "location": "gym",
+         "pose": "flex",
+         "emote": "star",
+         "caption": "14 minutes. One bicep. Three likes (one was Mum)."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "pocket",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline"
+      ]
+     },
+     "steps": [
+      {
+       "fx": "stat",
+       "k": "technique",
+       "n": 0.3
+      },
+      {
+       "tell": {
+        "text": "{n} took one mirror photo, looked at it, and put the phone away. Growth. Possibly the biggest of {his} career.",
+        "drama": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "curl-in-rack",
+   "title": "Curls in the Squat Rack",
+   "location": "gym",
+   "activities": [
+    "heavy",
+    "technique"
+   ],
+   "options": [
+    {
+     "id": "confront",
+     "driver": "ego",
+     "weight": {
+      "+": [
+       {
+        "*": [
+         "slider.ego",
+         0.6
+        ]
+       },
+       {
+        "*": [
+         "slider.recklessness",
+         0.6
+        ]
+       }
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": -4
+      },
+      {
+       "fx": "rel",
+       "npc": "curlguy",
+       "n": -1
+      },
+      {
+       "tell": {
+        "text": "Curl Guy was doing curls in the squat rack. Again. {n} asked if the rack was \"almost free.\" Curl Guy said \"two more sets\" and did nine.",
+        "drama": 3,
+        "scene": {
+         "kind": "card",
+         "location": "gym",
+         "cast": [
+          "curlguy"
+         ],
+         "emote": "angry",
+         "caption": "\"Two more sets,\" said Curl Guy. Nine sets later..."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "wait",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline"
+      ]
+     },
+     "steps": [
+      {
+       "fx": "energy",
+       "n": 3
+      },
+      {
+       "tell": {
+        "text": "Curl Guy was in the squat rack. {n} waited 20 minutes with the patience of a monk who also wants the rack.",
+        "drama": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "join",
+     "driver": "sociability",
+     "weight": {
+      "hi": [
+       "sociability",
+       0,
+       0.8
+      ]
+     },
+     "steps": [
+      {
+       "fx": "rel",
+       "npc": "curlguy",
+       "n": 2
+      },
+      {
+       "fx": "mood",
+       "n": 5
+      },
+      {
+       "fx": "flag",
+       "k": "curlBros"
+      },
+      {
+       "tell": {
+        "text": "{n} joined Curl Guy. They curled in the squat rack together. A bond was formed. The gym manager is \"looking into it.\"",
+        "drama": 4,
+        "scene": {
+         "kind": "card",
+         "location": "gym",
+         "cast": [
+          "curlguy"
+         ],
+         "pose": "flex",
+         "emote": "love",
+         "caption": "Two men. One squat rack. Zero squats."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spot-request",
+   "title": "Can You Spot Me?",
+   "location": "gym",
+   "activities": [
+    "heavy"
+   ],
+   "options": [
+    {
+     "id": "coach",
+     "driver": "sociability",
+     "weight": {
+      "hi": [
+       "sociability",
+       10
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": 6
+      },
+      {
+       "fx": "flag",
+       "k": "protege"
+      },
+      {
+       "tell": {
+        "text": "A teenager asked {n} for a spot. {n} spotted the kid so intensely that the kid now calls {n} \"coach.\"",
+        "drama": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "allyou",
+     "driver": "ego",
+     "weight": {
+      "hi": [
+       "ego",
+       10
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": 3
+      },
+      {
+       "fx": "slider",
+       "k": "ego",
+       "n": 1
+      },
+      {
+       "tell": {
+        "text": "A teenager asked for a spot. {n} stood behind the kid yelling \"ALL YOU, BRO\" while doing 80% of the lift {himself}.",
+        "drama": 3,
+        "scene": {
+         "kind": "card",
+         "location": "gym",
+         "emote": "!",
+         "caption": "\"ALL YOU, BRO.\" (It was mostly {him}.)"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leg-day",
+   "title": "Leg Day",
+   "location": "gym",
+   "activities": [
+    "heavy"
+   ],
+   "cooldown": 2,
+   "when": {
+    "quirk": "skipsLegDay"
+   },
+   "options": [
+    {
+     "id": "skip",
+     "driver": "skipsLegDay",
+     "weight": {
+      "lo": [
+       "discipline",
+       30,
+       0.7
+      ]
+     },
+     "steps": [
+      {
+       "fx": "bump",
+       "k": "legsSkipped"
+      },
+      {
+       "fx": "stat",
+       "k": "strength",
+       "n": 0.5
+      },
+      {
+       "tell": {
+        "text": "The plan said legs. {n} heard \"chest.\" {He} trained chest. {His} legs remain a rumour.",
+        "drama": 3,
+        "scene": {
+         "kind": "card",
+         "location": "gym",
+         "pose": "flex",
+         "emote": "?",
+         "caption": "The plan said legs. {He} heard \"chest.\""
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "legs",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline",
+       0,
+       0.6
+      ]
+     },
+     "steps": [
+      {
+       "fx": "bump",
+       "k": "legsTrained"
+      },
+      {
+       "fx": "stat",
+       "k": "endurance",
+       "n": 0.6
+      },
+      {
+       "fx": "energy",
+       "n": -6
+      },
+      {
+       "tell": {
+        "text": "{n} actually trained legs. {He} walked down the stairs backwards afterwards. Worth it, {he} says. {His} face says otherwise.",
+        "drama": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "receptionist",
+   "title": "You Too",
+   "location": "gym",
+   "activities": [
+    "heavy",
+    "technique",
+    "cardio"
+   ],
+   "once": true,
+   "options": [
+    {
+     "id": "you-too",
+     "weight": 1,
+     "steps": [
+      {
+       "fx": "mood",
+       "n": -2
+      },
+      {
+       "tell": {
+        "text": "The receptionist said \"have a good workout.\" {n} said \"you too.\" The receptionist was not working out. {He} thought about it for the entire session.",
+        "drama": 3,
+        "scene": {
+         "kind": "card",
+         "location": "gym",
+         "emote": "sweat",
+         "caption": "\"Have a good workout.\" \"You too.\" (Not working out.)"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ego-check",
+   "title": "Form Advice",
+   "location": "gym",
+   "activities": [
+    "heavy",
+    "technique"
+   ],
+   "cooldown": 4,
+   "when": {
+    ">": [
+     "slider.ego",
+     70
+    ]
+   },
+   "options": [
+    {
+     "id": "correct",
+     "driver": "ego",
+     "weight": 1,
+     "steps": [
+      {
+       "fx": "slider",
+       "k": "ego",
+       "n": -5
+      },
+      {
+       "fx": "mood",
+       "n": -6
+      },
+      {
+       "fx": "stat",
+       "k": "technique",
+       "n": 1
+      },
+      {
+       "tell": {
+        "text": "{n} corrected a stranger's deadlift form. The stranger was a national-level powerlifter. The champion was very polite about it. {n} has not recovered.",
+        "drama": 4,
+        "scene": {
+         "kind": "card",
+         "location": "gym",
+         "emote": "sweat",
+         "caption": "Corrected a stranger's form. A national champion's."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "humble-praise",
+   "title": "Just Consistent",
+   "location": "gym",
+   "cooldown": 4,
+   "when": {
+    "<": [
+     "slider.ego",
+     30
+    ]
+   },
+   "options": [
+    {
+     "id": "nah",
+     "driver": "ego",
+     "weight": 1,
+     "steps": [
+      {
+       "fx": "slider",
+       "k": "ego",
+       "n": 3
+      },
+      {
+       "fx": "mood",
+       "n": 5
+      },
+      {
+       "tell": {
+        "text": "Someone complimented {n}'s progress. {He} said \"nah, just consistent.\" {He} has been replaying it for three days.",
+        "drama": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pop",
+   "title": "Something Went Pop",
+   "location": "gym",
+   "priority": true,
+   "cooldown": 0,
+   "when": {
+    "pendingInjury": true
+   },
+   "options": [
+    {
+     "id": "finish-set",
+     "driver": "recklessness",
+     "weight": 1,
+     "steps": [
+      {
+       "let": "part",
+       "str": {
+        "pick": [
+         "shoulder",
+         "lower back",
+         "elbow",
+         "pec"
+        ]
+       }
+      },
+      {
+       "fx": "injure",
+       "days": {
+        "int": [
+         5,
+         10
+        ]
+       },
+       "part": {
+        "var": "part"
+       }
+      },
+      {
+       "fx": "mood",
+       "n": -8
+      },
+      {
+       "tell": {
+        "text": "Mid-set, something in {n}'s {part} went \"pop.\" {He} finished the set, because of course {he} did.",
+        "drama": 6,
+        "scene": {
+         "kind": "card",
+         "location": "gym",
+         "emote": "skull",
+         "caption": "Something in {his} {part} went \"pop.\""
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "overtraining",
+   "title": "The Body Says No",
+   "location": "gym",
+   "activities": [
+    "heavy",
+    "technique",
+    "cardio"
+   ],
+   "priority": true,
+   "cooldown": 1,
+   "when": {
+    "all": [
+     {
+      "<": [
+       "energy",
+       22
+      ]
+     },
+     {
+      "==": [
+       "injuryDays",
+       0
+      ]
+     }
+    ]
+   },
+   "options": [
+    {
+     "id": "listen",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "energy",
+       "n": 15
+      },
+      {
+       "tell": {
+        "text": "{n}'s body sent a clear message: \"no.\" For once, {n} listened and went home to nap.",
+        "drama": 2,
+        "scene": {
+         "kind": "card",
+         "location": "home",
+         "pose": "slump",
+         "emote": "zzz",
+         "caption": "{His} body said \"no.\" For once, {he} listened."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "ignore",
+     "driver": "recklessness",
+     "weight": {
+      "+": [
+       {
+        "*": [
+         "slider.ego",
+         0.5
+        ]
+       },
+       {
+        "*": [
+         "slider.recklessness",
+         0.8
+        ]
+       }
+      ]
+     },
+     "steps": [
+      {
+       "fx": "energy",
+       "n": -6
+      },
+      {
+       "if": {
+        "chance": 0.4
+       },
+       "then": [
+        {
+         "fx": "injure",
+         "days": {
+          "int": [
+           6,
+           10
+          ]
+         },
+         "part": "shoulder"
+        },
+        {
+         "fx": "mood",
+         "n": -8
+        },
+        {
+         "tell": {
+          "text": "{n}'s body said \"no.\" {n} said \"light weight, baby\" and trained anyway. Something in {his} shoulder went \"pop.\"",
+          "drama": 6,
+          "scene": {
+           "kind": "card",
+           "location": "gym",
+           "emote": "skull",
+           "caption": "\"Light weight, baby.\" *pop*"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "tell": {
+          "text": "{n}'s body said \"no.\" {n} said \"light weight, baby\" and trained anyway. Everything hurt, especially {his} pride.",
+          "drama": 3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "injured-training",
+   "title": "Training Through It",
+   "location": "gym",
+   "activities": [
+    "heavy",
+    "technique",
+    "cardio"
+   ],
+   "priority": true,
+   "cooldown": 1,
+   "when": {
+    ">": [
+     "injuryDays",
+     0
+    ]
+   },
+   "options": [
+    {
+     "id": "ice",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline",
+       10
+      ]
+     },
+     "steps": [
+      {
+       "fx": "heal",
+       "days": 2
+      },
+      {
+       "fx": "energy",
+       "n": 8
+      },
+      {
+       "tell": {
+        "text": {
+         "join": [
+          "{n} wanted to train on {his} ",
+          {
+           "injury": "injury"
+          },
+          ". {He} iced it instead and watched lifting videos with the intensity of someone training."
+         ]
+        },
+        "drama": 2,
+        "scene": {
+         "kind": "card",
+         "location": "home",
+         "pose": "slump",
+         "emote": "sweat",
+         "caption": "Ice pack on. Lifting videos on. Training (mentally)."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "push",
+     "driver": "recklessness",
+     "weight": {
+      "+": [
+       "slider.recklessness",
+       {
+        "*": [
+         "slider.ego",
+         0.5
+        ]
+       }
+      ]
+     },
+     "steps": [
+      {
+       "let": "part",
+       "str": {
+        "injury": "shoulder"
+       }
+      },
+      {
+       "fx": "injure",
+       "days": {
+        "+": [
+         "injuryDays",
+         4
+        ]
+       },
+       "part": {
+        "var": "part"
+       }
+      },
+      {
+       "fx": "mood",
+       "n": -3
+      },
+      {
+       "tell": {
+        "text": "{n} trained {his} injured {part} \"lightly.\" There is no lightly. The {part} is now worse.",
+        "drama": 4
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dennis-intro",
+   "title": "Dennis Has a Product",
+   "location": "gym",
+   "once": true,
+   "weight": 5,
+   "when": {
+    ">=": [
+     "week",
+     2
+    ]
+   },
+   "options": [
+    {
+     "id": "buy",
+     "driver": "recklessness",
+     "weight": {
+      "+": [
+       {
+        "*": [
+         "slider.recklessness",
+         0.7
+        ]
+       },
+       {
+        "*": [
+         {
+          "-": [
+           100,
+           "slider.discipline"
+          ]
+         },
+         0.5
+        ]
+       }
+      ]
+     },
+     "steps": [
+      {
+       "fx": "money",
+       "n": -45
+      },
+      {
+       "fx": "rel",
+       "npc": "dennis",
+       "n": 1
+      },
+      {
+       "fx": "flag",
+       "k": "dennisBought",
+       "v": "abs"
+      },
+      {
+       "tell": {
+        "text": "Dennis from the gym has a product. It is called NUCLEAR SUNRISE. It has no label, only a feeling. {n} bought two tubs for €45.",
+        "drama": 4,
+        "scene": {
+         "kind": "card",
+         "location": "gym",
+         "cast": [
+          "dennis"
+         ],
+         "emote": "money",
+         "caption": "NUCLEAR SUNRISE. No label. Only a feeling. €45."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "decline",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline"
+      ]
+     },
+     "steps": [
+      {
+       "fx": "rel",
+       "npc": "dennis",
+       "n": -1
+      },
+      {
+       "fx": "flag",
+       "k": "dennisDeclined",
+       "v": "abs"
+      },
+      {
+       "tell": {
+        "text": "Dennis offered {n} a pre-workout called NUCLEAR SUNRISE. {n} asked what's in it. Dennis said \"vibes.\" {n} declined.",
+        "drama": 3,
+        "scene": {
+         "kind": "card",
+         "location": "gym",
+         "cast": [
+          "dennis"
+         ],
+         "emote": "?",
+         "caption": "\"What's in it?\" \"Vibes.\""
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dennis-effect",
+   "title": "NUCLEAR SUNRISE",
+   "location": "home",
+   "once": true,
+   "weight": 8,
+   "when": {
+    "all": [
+     {
+      ">": [
+       "flag.dennisBought",
+       0
+      ]
+     },
+     {
+      ">=": [
+       {
+        "-": [
+         "abs",
+         "flag.dennisBought"
+        ]
+       },
+       1
+      ]
+     }
+    ]
+   },
+   "options": [
+    {
+     "id": "try",
+     "weight": 1,
+     "steps": [
+      {
+       "fx": "stat",
+       "k": "strength",
+       "n": 1.5
+      },
+      {
+       "fx": "energy",
+       "n": -15
+      },
+      {
+       "fx": "mood",
+       "n": 6
+      },
+      {
+       "fx": "flag",
+       "k": "nuclearTried"
+      },
+      {
+       "tell": {
+        "text": "{n} tried NUCLEAR SUNRISE before training. {He} could hear colours. {He} set a rep record and then reorganised {his} kitchen at 2 a.m.",
+        "drama": 5,
+        "scene": {
+         "kind": "card",
+         "location": "home",
+         "pose": "flex",
+         "emote": "!",
+         "caption": "{He} could hear colours. Kitchen reorganised at 2 a.m."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dennis-recall",
+   "title": "The Orange Batch",
+   "location": "home",
+   "once": true,
+   "weight": 8,
+   "when": {
+    "all": [
+     {
+      ">": [
+       "flag.nuclearTried",
+       0
+      ]
+     },
+     {
+      ">=": [
+       {
+        "-": [
+         "abs",
+         "flag.dennisBought"
+        ]
+       },
+       2
+      ]
+     }
+    ]
+   },
+   "options": [
+    {
+     "id": "bin",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline",
+       10
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": -3
+      },
+      {
+       "fx": "flag",
+       "k": "nuclearBinned"
+      },
+      {
+       "tell": {
+        "text": "Dennis texted: \"don't take the orange batch.\" {n} looked at {his} tub. It was very orange. Into the bin it went.",
+        "drama": 3
+       }
+      }
+     ]
+    },
+    {
+     "id": "finish",
+     "driver": "recklessness",
+     "weight": {
+      "hi": [
+       "recklessness"
+      ]
+     },
+     "steps": [
+      {
+       "fx": "stat",
+       "k": "endurance",
+       "n": -1
+      },
+      {
+       "fx": "energy",
+       "n": -10
+      },
+      {
+       "fx": "flag",
+       "k": "nuclearFinished"
+      },
+      {
+       "tell": {
+        "text": "Dennis texted: \"don't take the orange batch.\" {n} looked at {his} very orange tub and said \"waste not.\" {He}'s fine. {He}'s mostly fine.",
+        "drama": 4,
+        "scene": {
+         "kind": "card",
+         "location": "home",
+         "emote": "skull",
+         "caption": "\"Don't take the orange batch.\" {He} took the orange batch."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dennis-again",
+   "title": "It Fell Off a Truck",
+   "location": "gym",
+   "once": true,
+   "weight": 6,
+   "when": {
+    "all": [
+     {
+      ">": [
+       "flag.dennisDeclined",
+       0
+      ]
+     },
+     {
+      ">=": [
+       {
+        "-": [
+         "abs",
+         "flag.dennisDeclined"
+        ]
+       },
+       2
+      ]
+     }
+    ]
+   },
+   "options": [
+    {
+     "id": "buy",
+     "driver": "recklessness",
+     "weight": {
+      "hi": [
+       "recklessness",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "money",
+       "n": -20
+      },
+      {
+       "let": "works",
+       "cond": {
+        "chance": 0.5
+       }
+      },
+      {
+       "if": {
+        "var": "works"
+       },
+       "then": [
+        {
+         "fx": "stat",
+         "k": "strength",
+         "n": 1
+        }
+       ],
+       "else": [
+        {
+         "fx": "mood",
+         "n": -5
+        }
+       ]
+      },
+      {
+       "tell": {
+        "text": {
+         "join": [
+          "Dennis is back with \"Swedish\" creatine that \"fell off a truck.\" {n} bought some. ",
+          {
+           "if": {
+            "var": "works"
+           },
+           "then": "It is, surprisingly, creatine.",
+           "else": "It is, unsurprisingly, flour."
+          }
+         ]
+        },
+        "drama": 3,
+        "scene": {
+         "kind": "card",
+         "location": "gym",
+         "cast": [
+          "dennis"
+         ],
+         "emote": {
+          "if": {
+           "var": "works"
+          },
+          "then": "star",
+          "else": "skull"
+         },
+         "caption": {
+          "if": {
+           "var": "works"
+          },
+          "then": "It is, surprisingly, creatine.",
+          "else": "It is, unsurprisingly, flour."
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "decline",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "rel",
+       "npc": "dennis",
+       "n": -1
+      },
+      {
+       "tell": {
+        "text": "Dennis is back with \"Swedish\" creatine that \"fell off a truck.\" {n} said no again. Dennis respects it. Dennis does not respect it.",
+        "drama": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jens-1",
+   "title": "The Box Across the Street",
+   "location": "gym",
+   "once": true,
+   "weight": 10,
+   "options": [
+    {
+     "id": "meet",
+     "weight": 1,
+     "steps": [
+      {
+       "fx": "flag",
+       "k": "jens1",
+       "v": "abs"
+      },
+      {
+       "tell": {
+        "text": "A CrossFit box opened across the street. Its first member, Jens, said hello to {n} and mentioned CrossFit within 40 seconds. A personal best for Jens.",
+        "drama": 4,
+        "scene": {
+         "kind": "card",
+         "location": "gym",
+         "cast": [
+          "jens"
+         ],
+         "emote": "!",
+         "caption": "Jens mentioned CrossFit within 40 seconds. A personal best."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jens-2",
+   "title": "Jens Explains the WOD",
+   "location": "park",
+   "once": true,
+   "weight": 10,
+   "when": {
+    "all": [
+     {
+      ">": [
+       "flag.jens1",
+       0
+      ]
+     },
+     {
+      ">=": [
+       {
+        "-": [
+         "abs",
+         "flag.jens1"
+        ]
+       },
+       1
+      ]
+     }
+    ]
+   },
+   "options": [
+    {
+     "id": "argue",
+     "driver": "ego",
+     "weight": {
+      "hi": [
+       "ego",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "rel",
+       "npc": "jens",
+       "n": -2
+      },
+      {
+       "fx": "bump",
+       "k": "rivalry"
+      },
+      {
+       "fx": "mood",
+       "n": 2
+      },
+      {
+       "fx": "flag",
+       "k": "jens2",
+       "v": "abs"
+      },
+      {
+       "tell": {
+        "text": "Jens explained the WOD of the day. {n} explained that \"real lifting\" exists. They argued about kipping for 25 minutes. Neither knew what the other meant.",
+        "drama": 4,
+        "scene": {
+         "kind": "card",
+         "location": "park",
+         "cast": [
+          "jens"
+         ],
+         "emote": "angry",
+         "caption": "25 minutes about kipping. Nobody knew what the other meant."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "try",
+     "driver": "sociability",
+     "weight": {
+      "hi": [
+       "sociability",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "energy",
+       "n": -25
+      },
+      {
+       "fx": "stat",
+       "k": "endurance",
+       "n": 2
+      },
+      {
+       "fx": "rel",
+       "npc": "jens",
+       "n": 2
+      },
+      {
+       "fx": "flag",
+       "k": "jens2",
+       "v": "abs"
+      },
+      {
+       "tell": {
+        "text": "{n} joined Jens for a WOD called \"Karen.\" Karen is 150 wall balls. {n} now has strong opinions about Karen.",
+        "drama": 5,
+        "scene": {
+         "kind": "card",
+         "location": "park",
+         "cast": [
+          "jens"
+         ],
+         "pose": "run",
+         "emote": "sweat",
+         "caption": "The WOD was called \"Karen.\" {He} has opinions about Karen."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "nod",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "flag",
+       "k": "jens2",
+       "v": "abs"
+      },
+      {
+       "tell": {
+        "text": "Jens explained the WOD of the day. {n} nodded at the correct intervals and thought about {his} bench the entire time.",
+        "drama": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jens-3",
+   "title": "The Burpee-Off",
+   "location": "park",
+   "once": true,
+   "weight": 10,
+   "when": {
+    "all": [
+     {
+      ">": [
+       "flag.jens2",
+       0
+      ]
+     },
+     {
+      ">=": [
+       {
+        "-": [
+         "abs",
+         "flag.jens2"
+        ]
+       },
+       1
+      ]
+     }
+    ]
+   },
+   "options": [
+    {
+     "id": "accept",
+     "driver": "ego",
+     "weight": {
+      "+": [
+       10,
+       "slider.ego",
+       {
+        "*": [
+         "slider.recklessness",
+         0.5
+        ]
+       }
+      ]
+     },
+     "steps": [
+      {
+       "fx": "bump",
+       "k": "rivalry"
+      },
+      {
+       "fx": "flag",
+       "k": "jens3",
+       "v": "abs"
+      },
+      {
+       "fx": "energy",
+       "n": -15
+      },
+      {
+       "let": "won",
+       "cond": {
+        ">": [
+         {
+          "+": [
+           "stat.endurance",
+           {
+            "int": [
+             0,
+             30
+            ]
+           }
+          ]
+         },
+         45
+        ]
+       }
+      },
+      {
+       "if": {
+        "var": "won"
+       },
+       "then": [
+        {
+         "fx": "mood",
+         "n": 8
+        },
+        {
+         "fx": "slider",
+         "k": "ego",
+         "n": 2
+        },
+        {
+         "tell": {
+          "text": "{n} accepted Jens' burpee-off. {He} won by one burpee, then lay on the grass for 11 minutes. Jens has demanded a rematch \"in a real setting.\"",
+          "drama": 6,
+          "scene": {
+           "kind": "card",
+           "location": "park",
+           "cast": [
+            "jens"
+           ],
+           "pose": "flex",
+           "emote": "star",
+           "caption": "Won the burpee-off by ONE. Lay on the grass for 11 minutes."
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "fx": "mood",
+         "n": -8
+        },
+        {
+         "tell": {
+          "text": "{n} accepted Jens' burpee-off and lost 41 to 67. Jens filmed it. It has been \"shared with the box.\"",
+          "drama": 6,
+          "scene": {
+           "kind": "card",
+           "location": "park",
+           "cast": [
+            "jens"
+           ],
+           "pose": "slump",
+           "emote": "skull",
+           "caption": "Lost 41 to 67. It has been \"shared with the box.\""
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "decline",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline"
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": -3
+      },
+      {
+       "fx": "flag",
+       "k": "jens3",
+       "v": "abs"
+      },
+      {
+       "tell": {
+        "text": "{n} declined Jens' burpee-off, explaining that burpees are \"a punishment, not an exercise.\" Jens told everyone {n} was scared. {He} wasn't. ({He} was.)",
+        "drama": 3
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jens-4",
+   "title": "Jens Enters the Bench Open",
+   "location": "gym",
+   "once": true,
+   "weight": 20,
+   "when": {
+    "all": [
+     {
+      ">": [
+       "flag.jens3",
+       0
+      ]
+     },
+     {
+      ">=": [
+       "week",
+       5
+      ]
+     },
+     {
+      "<=": [
+       "week",
+       7
+      ]
+     }
+    ]
+   },
+   "options": [
+    {
+     "id": "announce",
+     "weight": 1,
+     "steps": [
+      {
+       "fx": "flag",
+       "k": "jensEntered"
+      },
+      {
+       "fx": "bump",
+       "k": "rivalry"
+      },
+      {
+       "tell": {
+        "text": "Jens announced an entry for the Lowlands Bench Open. \"How hard can a bench be?\" Jens said, to {n}'s face, while doing a pistol squat.",
+        "drama": 5,
+        "scene": {
+         "kind": "card",
+         "location": "gym",
+         "cast": [
+          "jens"
+         ],
+         "emote": "angry",
+         "caption": "\"How hard can a bench be?\" Jens is entering the Bench Open."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mealprep-chicken",
+   "title": "Seven Tupperwares",
+   "location": "home",
+   "activities": [
+    "mealprep"
+   ],
+   "cooldown": 2,
+   "options": [
+    {
+     "id": "stick",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline",
+       10
+      ]
+     },
+     "steps": [
+      {
+       "fx": "energy",
+       "n": 5
+      },
+      {
+       "fx": "mood",
+       "n": -2
+      },
+      {
+       "tell": {
+        "text": "{n} prepped seven Tupperwares of chicken and rice and ate all seven. {He} has become the chicken.",
+        "drama": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "abandon",
+     "driver": "discipline",
+     "weight": {
+      "lo": [
+       "discipline",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "money",
+       "n": -30
+      },
+      {
+       "fx": "bump",
+       "k": "takeaway"
+      },
+      {
+       "tell": {
+        "text": "{n} prepped seven Tupperwares of chicken and rice. By Wednesday the chicken had become a different chicken. Takeaway it is.",
+        "drama": 3,
+        "scene": {
+         "kind": "card",
+         "location": "home",
+         "emote": "skull",
+         "caption": "By Wednesday, the chicken had become a different chicken."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "takeaway",
+   "title": "We Miss You",
+   "location": "home",
+   "activities": [
+    "rest",
+    "social",
+    "technique"
+   ],
+   "cooldown": 1,
+   "when": {
+    "not": {
+     "planHas": "mealprep"
+    }
+   },
+   "weight": 4,
+   "options": [
+    {
+     "id": "order",
+     "driver": "discipline",
+     "weight": {
+      "lo": [
+       "discipline",
+       10
+      ]
+     },
+     "steps": [
+      {
+       "fx": "money",
+       "n": -22
+      },
+      {
+       "fx": "mood",
+       "n": 5
+      },
+      {
+       "fx": "bump",
+       "k": "takeaway"
+      },
+      {
+       "tell": {
+        "text": "The delivery app sent {n} a notification: \"we miss you.\" It knew. Burger, fries, and a protein shake \"to balance it out.\"",
+        "drama": 2,
+        "scene": {
+         "kind": "card",
+         "location": "home",
+         "emote": "love",
+         "caption": "\"We miss you,\" said the delivery app. It knew."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "cook",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline"
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": 2
+      },
+      {
+       "tell": {
+        "text": "The delivery app said \"we miss you.\" {n} made eggs instead and said \"not today\" out loud to {his} phone.",
+        "drama": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cheat-spiral",
+   "title": "Cheat Weekend",
+   "location": "home",
+   "cooldown": 3,
+   "when": {
+    "all": [
+     {
+      "<": [
+       "mood",
+       48
+      ]
+     },
+     {
+      "<": [
+       "slider.discipline",
+       45
+      ]
+     }
+    ]
+   },
+   "options": [
+    {
+     "id": "spiral",
+     "driver": "discipline",
+     "weight": 1,
+     "steps": [
+      {
+       "fx": "mood",
+       "n": 6
+      },
+      {
+       "fx": "energy",
+       "n": -5
+      },
+      {
+       "fx": "money",
+       "n": -25
+      },
+      {
+       "fx": "bump",
+       "k": "takeaway",
+       "n": 2
+      },
+      {
+       "tell": {
+        "text": "Cheat day became cheat weekend became a cheat... lifestyle? {n} found a pizza box in {his} gym bag. {He} does not remember putting it there.",
+        "drama": 4,
+        "scene": {
+         "kind": "card",
+         "location": "home",
+         "pose": "slump",
+         "emote": "?",
+         "caption": "There is a pizza box in {his} gym bag. Nobody knows how."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "drinks",
+   "title": "Drinks After Work",
+   "location": "party",
+   "activities": [
+    "social"
+   ],
+   "cooldown": 2,
+   "options": [
+    {
+     "id": "one-drink",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline"
+      ]
+     },
+     "steps": [
+      {
+       "fx": "energy",
+       "n": 4
+      },
+      {
+       "tell": {
+        "text": "{n} had one drink, ordered water, and left at nine to \"prioritise recovery.\" {His} colleagues now have a group chat about {him}.",
+        "drama": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "closing",
+     "driver": "sociability",
+     "weight": {
+      "+": [
+       "slider.sociability",
+       {
+        "*": [
+         "slider.recklessness",
+         0.3
+        ]
+       }
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": 12
+      },
+      {
+       "fx": "energy",
+       "n": -20
+      },
+      {
+       "fx": "money",
+       "n": -35
+      },
+      {
+       "tell": {
+        "text": "{n} stayed until closing, taught the bartender to deadlift a keg, and woke up next to a kebab {he} doesn't remember buying.",
+        "drama": 5,
+        "scene": {
+         "kind": "card",
+         "location": "party",
+         "emote": "music",
+         "pose": "flex",
+         "caption": "Closing time. {He} taught the bartender to deadlift a keg."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "date",
+   "title": "The Date",
+   "location": "party",
+   "activities": [
+    "social"
+   ],
+   "once": true,
+   "options": [
+    {
+     "id": "bench-talk",
+     "driver": "ego",
+     "weight": {
+      "hi": [
+       "ego",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": -5
+      },
+      {
+       "tell": {
+        "text": "{n} went on a date and talked about {his} bench for 40 minutes. The date asked about {his} hobbies. {He} said \"bench.\" No second date.",
+        "drama": 4,
+        "scene": {
+         "kind": "card",
+         "location": "party",
+         "emote": "sweat",
+         "caption": "\"Hobbies?\" \"Bench.\" No second date."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "listen",
+     "driver": "sociability",
+     "weight": {
+      "hi": [
+       "sociability",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": 10
+      },
+      {
+       "fx": "flag",
+       "k": "dating"
+      },
+      {
+       "tell": {
+        "text": "{n} went on a date and asked actual questions. The date runs marathons. The second date is a 15 km run. {He} is terrified and in love.",
+        "drama": 4,
+        "scene": {
+         "kind": "card",
+         "location": "party",
+         "emote": "love",
+         "caption": "The date runs marathons. Second date: a 15 km run. Terrified."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "protein-sermon",
+   "title": "Protein Timing",
+   "location": "party",
+   "activities": [
+    "social"
+   ],
+   "when": {
+    "quirk": "proteinEvangelist"
+   },
+   "options": [
+    {
+     "id": "sermon",
+     "driver": "proteinEvangelist",
+     "weight": {
+      "hi": [
+       "ego",
+       30
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": 3
+      },
+      {
+       "tell": {
+        "text": "At a birthday party, {n} explained the anabolic window to someone who had only asked where the toilets were.",
+        "drama": 3,
+        "scene": {
+         "kind": "card",
+         "location": "party",
+         "emote": "!",
+         "caption": "Someone asked for the toilets. Got protein timing instead."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "hold-back",
+     "driver": "sociability",
+     "weight": {
+      "hi": [
+       "sociability",
+       0,
+       0.5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": 4
+      },
+      {
+       "tell": {
+        "text": "At a birthday party, {n} felt the urge to explain protein timing. {He} talked about the weather instead. It took everything {he} had.",
+        "drama": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "friend-advice",
+   "title": "A Friend Wants to Get Fit",
+   "location": "home",
+   "activities": [
+    "social",
+    "rest"
+   ],
+   "options": [
+    {
+     "id": "pdf",
+     "driver": "proteinEvangelist",
+     "weight": {
+      "+": [
+       {
+        "if": {
+         "quirk": "proteinEvangelist"
+        },
+        "then": 30,
+        "else": 0
+       },
+       {
+        "*": [
+         "slider.ego",
+         0.3
+        ]
+       }
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": 2
+      },
+      {
+       "tell": {
+        "text": "A friend asked how to \"get a bit fitter.\" {n} sent the friend a 14-page PDF and a protein brand comparison. The friend has not replied.",
+        "drama": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "train-together",
+     "driver": "sociability",
+     "weight": {
+      "hi": [
+       "sociability",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": 6
+      },
+      {
+       "fx": "energy",
+       "n": -5
+      },
+      {
+       "tell": {
+        "text": "A friend asked how to get fitter, so {n} took the friend to the gym and taught them three exercises. The friend is now sore and grateful.",
+        "drama": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rest-guilt",
+   "title": "Rest Day",
+   "location": "home",
+   "activities": [
+    "rest"
+   ],
+   "options": [
+    {
+     "id": "pushups",
+     "driver": "recklessness",
+     "weight": {
+      "+": [
+       {
+        "*": [
+         "slider.ego",
+         0.5
+        ]
+       },
+       {
+        "*": [
+         "slider.recklessness",
+         0.5
+        ]
+       }
+      ]
+     },
+     "steps": [
+      {
+       "fx": "energy",
+       "n": -12
+      },
+      {
+       "fx": "stat",
+       "k": "strength",
+       "n": 0.4
+      },
+      {
+       "tell": {
+        "text": "Rest day. {n} did \"just a few pushups.\" Then 200. Then a \"light\" arm session with water bottles. Rest day: failed.",
+        "drama": 3,
+        "scene": {
+         "kind": "card",
+         "location": "home",
+         "pose": "flex",
+         "emote": "sweat",
+         "caption": "Rest day. \"Just a few pushups.\" It was 200."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "couch",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline",
+       10
+      ]
+     },
+     "steps": [
+      {
+       "fx": "energy",
+       "n": 10
+      },
+      {
+       "tell": {
+        "text": "Rest day. {n} lay on the couch and let {his} muscles grow. {He} could feel it. ({He} could not.)",
+        "drama": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deep-sleep",
+   "title": "Eleven Hours",
+   "location": "home",
+   "activities": [
+    "rest"
+   ],
+   "when": {
+    "<": [
+     "energy",
+     50
+    ]
+   },
+   "options": [
+    {
+     "id": "sleep",
+     "weight": 1,
+     "steps": [
+      {
+       "fx": "energy",
+       "n": 15
+      },
+      {
+       "fx": "mood",
+       "n": 4
+      },
+      {
+       "tell": {
+        "text": "{n} slept for eleven hours and woke up feeling like a new man. A new, slightly stiff man.",
+        "drama": 2,
+        "scene": {
+         "kind": "card",
+         "location": "home",
+         "pose": "slump",
+         "emote": "zzz",
+         "caption": "Eleven hours of sleep. A new (stiff) man."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "treadmill",
+   "title": "The Treadmill Incident",
+   "location": "gym",
+   "activities": [
+    "cardio"
+   ],
+   "options": [
+    {
+     "id": "sprint",
+     "driver": "ego",
+     "weight": {
+      "hi": [
+       "ego",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": -6
+      },
+      {
+       "if": {
+        "chance": 0.3
+       },
+       "then": [
+        {
+         "fx": "injure",
+         "days": 4,
+         "part": "ankle"
+        },
+        {
+         "let": "extra",
+         "str": " {His} ankle would like a word."
+        }
+       ],
+       "else": [
+        {
+         "let": "extra",
+         "str": ""
+        }
+       ]
+      },
+      {
+       "tell": {
+        "text": "{n} set the treadmill to 18 km/h because someone was on the next one. {He} lasted 40 seconds and left the gym via the back of the treadmill.{extra}",
+        "drama": 5,
+        "scene": {
+         "kind": "card",
+         "location": "gym",
+         "pose": "run",
+         "emote": "skull",
+         "caption": "18 km/h. 40 seconds. Exited via the back of the treadmill."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "incline",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "stat",
+       "k": "endurance",
+       "n": 0.6
+      },
+      {
+       "tell": {
+        "text": "{n} walked on a 12% incline for 30 minutes, which {he} will tell you about.",
+        "drama": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bank-app",
+   "title": "The Bank App Says Hey",
+   "location": "home",
+   "cooldown": 2,
+   "when": {
+    "<": [
+     "money",
+     60
+    ]
+   },
+   "weight": 4,
+   "options": [
+    {
+     "id": "cancel",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline",
+       10
+      ]
+     },
+     "steps": [
+      {
+       "fx": "money",
+       "n": 40
+      },
+      {
+       "tell": {
+        "text": "The bank app sent {n} a message that just said \"hey.\" {He} cancelled two gym memberships {he} forgot {he} had.",
+        "drama": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "ignore",
+     "driver": "recklessness",
+     "weight": {
+      "hi": [
+       "recklessness",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": -5
+      },
+      {
+       "tell": {
+        "text": "The bank app sent {n} a message that just said \"hey.\" {He} put {his} phone face down and ordered more protein.",
+        "drama": 3,
+        "scene": {
+         "kind": "card",
+         "location": "home",
+         "emote": "money",
+         "caption": "The bank app said \"hey.\" {He} ordered more protein."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cal-borrel",
+   "title": "Office Borrel",
+   "location": "party",
+   "calendar": true,
+   "options": [
+    {
+     "id": "legend",
+     "driver": "sociability",
+     "weight": {
+      "hi": [
+       "sociability",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": 10
+      },
+      {
+       "fx": "energy",
+       "n": -15
+      },
+      {
+       "fx": "money",
+       "n": -15
+      },
+      {
+       "tell": {
+        "text": "At the office borrel, {n} arm-wrestled the CFO, won, and became instantly less popular with the CFO. Everyone else loves {him}.",
+        "drama": 5,
+        "scene": {
+         "kind": "card",
+         "location": "party",
+         "pose": "flex",
+         "emote": "music",
+         "caption": "Arm-wrestled the CFO. Won. Career: unclear."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "flex",
+     "driver": "ego",
+     "weight": {
+      "hi": [
+       "ego",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": 5
+      },
+      {
+       "fx": "slider",
+       "k": "ego",
+       "n": 2
+      },
+      {
+       "tell": {
+        "text": "At the office borrel, someone asked if {n} \"works out.\" {He} said \"a bit\" and took off {his} hoodie. HR has been informed, gently.",
+        "drama": 5,
+        "scene": {
+         "kind": "card",
+         "location": "party",
+         "pose": "flex",
+         "emote": "star",
+         "caption": "\"Do you work out?\" \"A bit.\" *removes hoodie*"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "early",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": -2
+      },
+      {
+       "fx": "energy",
+       "n": 5
+      },
+      {
+       "tell": {
+        "text": "{n} went to the office borrel, drank sparkling water, and left at 19:30 to \"meal prep.\" {He} has been nicknamed \"Tupperware.\"",
+        "drama": 3,
+        "scene": {
+         "kind": "card",
+         "location": "party",
+         "emote": "sweat",
+         "caption": "Sparkling water. Left at 19:30. New nickname: \"Tupperware.\""
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cal-wedding",
+   "title": "Cousin Sanne's Wedding",
+   "location": "party",
+   "calendar": true,
+   "options": [
+    {
+     "id": "dance",
+     "driver": "sociability",
+     "weight": {
+      "hi": [
+       "sociability",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": 12
+      },
+      {
+       "fx": "energy",
+       "n": -10
+      },
+      {
+       "tell": {
+        "text": {
+         "join": [
+          "At Cousin Sanne's wedding, {n} owned the dance floor and lifted the groom over {his} head during \"Seven Nation Army.\" The groom did not consent.",
+          {
+           "snippet": "legsCallback"
+          },
+          {
+           "snippet": "prCallback"
+          }
+         ]
+        },
+        "drama": 6,
+        "scene": {
+         "kind": "card",
+         "location": "party",
+         "pose": "flex",
+         "emote": "music",
+         "caption": "{He} lifted the groom over {his} head. The groom did not consent."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "photos",
+     "driver": "ego",
+     "weight": {
+      "hi": [
+       "ego",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": {
+        "if": {
+         ">=": [
+          "flag.legsSkipped",
+          2
+         ]
+        },
+        "then": -6,
+        "else": 4
+       }
+      },
+      {
+       "tell": {
+        "text": {
+         "join": [
+          "{n} flexed in every wedding photo, including the one with Grandma. The photographer has asked for \"one normal one.\"",
+          {
+           "snippet": "legsCallback"
+          },
+          {
+           "snippet": "prCallback"
+          }
+         ]
+        },
+        "drama": 6,
+        "scene": {
+         "kind": "card",
+         "location": "party",
+         "pose": "flex",
+         "emote": "star",
+         "caption": "Flexed in every photo. Including the one with Grandma."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "tupperware",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": -3
+      },
+      {
+       "tell": {
+        "text": {
+         "join": [
+          "{n} brought {his} own Tupperware to the wedding buffet. Chicken and rice. At a wedding. The bride saw.",
+          {
+           "snippet": "legsCallback"
+          },
+          {
+           "snippet": "prCallback"
+          }
+         ]
+        },
+        "drama": 5,
+        "scene": {
+         "kind": "card",
+         "location": "party",
+         "emote": "sweat",
+         "caption": "Brought {his} own Tupperware to the wedding buffet. The bride saw."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cal-5k",
+   "title": "Charity 5K",
+   "location": "park",
+   "calendar": true,
+   "options": [
+    {
+     "id": "sprint",
+     "driver": "ego",
+     "weight": {
+      "hi": [
+       "ego",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "let": "minutes",
+       "num": {
+        "round": {
+         "+": [
+          {
+           "-": [
+            38,
+            {
+             "*": [
+              "stat.endurance",
+              0.15
+             ]
+            }
+           ]
+          },
+          {
+           "int": [
+            0,
+            4
+           ]
+          }
+         ]
+        }
+       }
+      },
+      {
+       "fx": "mood",
+       "n": -2
+      },
+      {
+       "fx": "energy",
+       "n": -15
+      },
+      {
+       "tell": {
+        "text": {
+         "join": [
+          "{n} sprinted the first 400 m to lead the charity 5K. {He} then walked the remaining 4.6 km behind a man pushing a pram. Finished in {minutes}:00.",
+          {
+           "if": {
+            "flag": "dating"
+           },
+           "then": " {His} date finished nine minutes ahead of {him} and waited with a banana."
+          }
+         ]
+        },
+        "drama": 6,
+        "scene": {
+         "kind": "card",
+         "location": "park",
+         "pose": "run",
+         "emote": "skull",
+         "caption": "Led for 400 m. Lost to a pram. {minutes} minutes."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "pace",
+     "driver": "discipline",
+     "weight": {
+      "hi": [
+       "discipline",
+       5
+      ]
+     },
+     "steps": [
+      {
+       "let": "minutes",
+       "num": {
+        "round": {
+         "+": [
+          {
+           "-": [
+            33,
+            {
+             "*": [
+              "stat.endurance",
+              0.2
+             ]
+            }
+           ]
+          },
+          {
+           "int": [
+            0,
+            3
+           ]
+          }
+         ]
+        }
+       }
+      },
+      {
+       "fx": "mood",
+       "n": 10
+      },
+      {
+       "fx": "energy",
+       "n": -10
+      },
+      {
+       "fx": "stat",
+       "k": "endurance",
+       "n": 1
+      },
+      {
+       "tell": {
+        "text": {
+         "join": [
+          "{n} paced the charity 5K, finished in {minutes} minutes, and raised €80 for the animal shelter. A dog licked {him}. Best day of the season.",
+          {
+           "if": {
+            "flag": "dating"
+           },
+           "then": " {His} date ran next to {him} the whole way. Disgusting. Adorable."
+          }
+         ]
+        },
+        "drama": 4,
+        "scene": {
+         "kind": "card",
+         "location": "park",
+         "pose": "run",
+         "emote": "love",
+         "caption": "{minutes} minutes. €80 for the shelter. A dog licked {him}."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "social-run",
+     "driver": "sociability",
+     "weight": {
+      "hi": [
+       "sociability",
+       0,
+       0.8
+      ]
+     },
+     "steps": [
+      {
+       "fx": "mood",
+       "n": 8
+      },
+      {
+       "fx": "energy",
+       "n": -8
+      },
+      {
+       "tell": {
+        "text": "{n} ran the charity 5K talking the entire way and now has four new friends and a running club invitation {he} will never accept.",
+        "drama": 3
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cal-bench-open",
+   "title": "Lowlands Bench Open",
+   "location": "stage",
+   "calendar": true,
+   "options": [
+    {
+     "id": "compete",
+     "driver": "recklessness",
+     "weight": 1,
+     "hook": "bench-open"
+    }
+   ]
+  }
+ ]
+}

@@ -3,10 +3,14 @@
 import { hashSeed, makeRng, type Rng } from './rng';
 import { absWeek, driverFor, makeFx, pronouns, type Ctx, type Storylet } from './storylet';
 import type { Activity, DayKind, GameState, LogEntry, Sex, WeekSummary } from './types';
-import { STORYLETS } from '../content/storylets';
-import { CALENDAR_STORYLETS, SEASON_WEEKS, calendarFor } from '../content/calendar';
+import { compilePack, validatePack } from './pack';
+import { SEASON_WEEKS, calendarFor } from '../content/calendar';
+import { HOOKS } from '../content/hooks';
+import BASE_PACK from '../content/packs/base.json';
 
-export const ALL_STORYLETS: Storylet[] = [...STORYLETS, ...CALENDAR_STORYLETS];
+const checked = validatePack(BASE_PACK, HOOKS);
+if (!checked.ok) throw new Error(`The base story pack is invalid:\n${checked.errors.join('\n')}`);
+export const ALL_STORYLETS: Storylet[] = compilePack(checked.pack, HOOKS);
 const BY_ID = new Map(ALL_STORYLETS.map((s) => [s.id, s]));
 
 export const DEFAULT_PLAN: Activity[] = ['heavy', 'technique', 'rest', 'heavy', 'social', 'cardio', 'mealprep'];
