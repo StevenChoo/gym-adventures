@@ -1,6 +1,8 @@
 {
  "id": "base",
  "version": 1,
+ "title": "Season one",
+ "description": "The gym, Dennis, Jens, the season calendar and the Lowlands Bench Open.",
  "minEngine": 1,
  "snippets": {
   "legsCallback": {
@@ -2964,6 +2966,675 @@
      "driver": "recklessness",
      "weight": 1,
      "hook": "bench-open"
+    }
+   ]
+  }
+ ],
+ "shared": [
+  {
+   "id": "shared-rack",
+   "title": "Who Has the Rack",
+   "location": "gym",
+   "chance": 0.2,
+   "roles": {
+    "holder": {
+     "when": {
+      "activity": "heavy"
+     }
+    },
+    "waiter": {
+     "when": {
+      "activity": "heavy"
+     }
+    }
+   },
+   "options": [
+    {
+     "id": "hold",
+     "weight": {
+      "holder": {
+       "hi": [
+        "ego",
+        5
+       ]
+      },
+      "waiter": {
+       "hi": [
+        "discipline",
+        0,
+        0.5
+       ]
+      }
+     },
+     "sides": {
+      "holder": {
+       "driver": "ego",
+       "steps": [
+        {
+         "fx": "mood",
+         "n": 3
+        },
+        {
+         "tell": {
+          "text": "{n} held the squat rack for 50 minutes while {other} waited. {n} called it \"supersets.\" {other} called it something else.",
+          "drama": 4,
+          "scene": {
+           "kind": "card",
+           "location": "gym",
+           "pose": "flex",
+           "emote": "star",
+           "caption": "Held the rack for 50 minutes. \"Supersets.\""
+          }
+         }
+        }
+       ]
+      },
+      "waiter": {
+       "driver": "discipline",
+       "steps": [
+        {
+         "fx": "mood",
+         "n": -4
+        },
+        {
+         "fx": "energy",
+         "n": -3
+        },
+        {
+         "tell": {
+          "text": "{n} waited 50 minutes for the squat rack while {other} did \"supersets\" in it. {n} did lunges in the corridor out of spite.",
+          "drama": 4,
+          "scene": {
+           "kind": "card",
+           "location": "gym",
+           "emote": "angry",
+           "caption": "50 minutes waiting for the rack. Spite lunges."
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "share",
+     "weight": {
+      "holder": {
+       "hi": [
+        "sociability",
+        5
+       ]
+      },
+      "waiter": {
+       "hi": [
+        "sociability",
+        5
+       ]
+      }
+     },
+     "sides": {
+      "holder": {
+       "driver": "sociability",
+       "steps": [
+        {
+         "fx": "mood",
+         "n": 5
+        },
+        {
+         "tell": {
+          "text": "{other} asked to work in on the squat rack. {n} said yes. They now share a rack, a warm-up playlist and opinions about Curl Guy.",
+          "drama": 2
+         }
+        }
+       ]
+      },
+      "waiter": {
+       "driver": "sociability",
+       "steps": [
+        {
+         "fx": "mood",
+         "n": 5
+        },
+        {
+         "tell": {
+          "text": "{n} asked {other} to work in on the squat rack. {other} said yes. They now share a rack, a warm-up playlist and opinions about Curl Guy.",
+          "drama": 2
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "standoff",
+     "weight": {
+      "holder": {
+       "+": [
+        {
+         "*": [
+          "slider.ego",
+          0.5
+         ]
+        },
+        {
+         "*": [
+          "slider.recklessness",
+          0.5
+         ]
+        }
+       ]
+      },
+      "waiter": {
+       "+": [
+        {
+         "*": [
+          "slider.ego",
+          0.5
+         ]
+        },
+        {
+         "*": [
+          "slider.recklessness",
+          0.5
+         ]
+        }
+       ]
+      }
+     },
+     "sides": {
+      "holder": {
+       "driver": "ego",
+       "steps": [
+        {
+         "fx": "mood",
+         "n": -3
+        },
+        {
+         "tell": {
+          "text": "{n} and {other} both claimed the squat rack. The standoff lasted until Curl Guy walked in and started curling in it.",
+          "drama": 4,
+          "scene": {
+           "kind": "card",
+           "location": "gym",
+           "cast": [
+            "curlguy"
+           ],
+           "emote": "angry",
+           "caption": "Two claims on one rack. Curl Guy won."
+          }
+         }
+        }
+       ]
+      },
+      "waiter": {
+       "driver": "ego",
+       "steps": [
+        {
+         "fx": "mood",
+         "n": -3
+        },
+        {
+         "tell": {
+          "text": "{n} and {other} both claimed the squat rack. The standoff lasted until Curl Guy walked in and started curling in it.",
+          "drama": 4,
+          "scene": {
+           "kind": "card",
+           "location": "gym",
+           "cast": [
+            "curlguy"
+           ],
+           "emote": "angry",
+           "caption": "Two claims on one rack. Curl Guy won."
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "shared-spot",
+   "title": "Spot Me, Stranger",
+   "location": "gym",
+   "chance": 0.15,
+   "roles": {
+    "lifter": {
+     "when": {
+      "all": [
+       {
+        "activity": "heavy"
+       },
+       {
+        "==": [
+         "injuryDays",
+         0
+        ]
+       }
+      ]
+     }
+    },
+    "spotter": {
+     "when": {
+      "any": [
+       {
+        "activity": "heavy"
+       },
+       {
+        "activity": "technique"
+       }
+      ]
+     }
+    }
+   },
+   "options": [
+    {
+     "id": "save",
+     "weight": {
+      "lifter": {
+       "hi": [
+        "recklessness",
+        5
+       ]
+      },
+      "spotter": {
+       "hi": [
+        "discipline",
+        5
+       ]
+      }
+     },
+     "sides": {
+      "lifter": {
+       "driver": "recklessness",
+       "steps": [
+        {
+         "fx": "mood",
+         "n": -2
+        },
+        {
+         "tell": {
+          "text": "{n} loaded \"just a bit more\" and asked {other} for a spot. {other} lifted most of it. {n} counted it anyway.",
+          "drama": 4,
+          "scene": {
+           "kind": "card",
+           "location": "gym",
+           "pose": "slump",
+           "emote": "sweat",
+           "caption": "\"Just a bit more.\" The spotter lifted most of it."
+          }
+         }
+        }
+       ]
+      },
+      "spotter": {
+       "driver": "discipline",
+       "steps": [
+        {
+         "fx": "stat",
+         "k": "strength",
+         "n": 0.3
+        },
+        {
+         "tell": {
+          "text": "{other} asked {n} for a spot and then went for far too much. {n} lifted most of it. {other} counted it anyway.",
+          "drama": 3
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "all-you",
+     "weight": {
+      "lifter": {
+       "hi": [
+        "ego",
+        5
+       ]
+      },
+      "spotter": {
+       "hi": [
+        "ego",
+        5
+       ]
+      }
+     },
+     "sides": {
+      "lifter": {
+       "driver": "ego",
+       "steps": [
+        {
+         "fx": "mood",
+         "n": 6
+        },
+        {
+         "tell": {
+          "text": "{other} spotted {n} and yelled \"ALL YOU\" so loudly that the whole gym turned around. It was all {him}. Mostly.",
+          "drama": 3,
+          "scene": {
+           "kind": "card",
+           "location": "gym",
+           "pose": "flex",
+           "emote": "!",
+           "caption": "\"ALL YOU!\" The whole gym turned around."
+          }
+         }
+        }
+       ]
+      },
+      "spotter": {
+       "driver": "ego",
+       "steps": [
+        {
+         "fx": "mood",
+         "n": 4
+        },
+        {
+         "tell": {
+          "text": "{n} spotted {other} and yelled \"ALL YOU\" so loudly that the whole gym turned around. {n} has never felt more useful.",
+          "drama": 3
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "shared-treadmill",
+   "title": "The Treadmill Next Door",
+   "location": "gym",
+   "chance": 0.18,
+   "roles": {
+    "first": {
+     "when": {
+      "activity": "cardio"
+     }
+    },
+    "second": {
+     "when": {
+      "activity": "cardio"
+     }
+    }
+   },
+   "options": [
+    {
+     "id": "race",
+     "weight": {
+      "first": {
+       "hi": [
+        "ego",
+        5
+       ]
+      },
+      "second": {
+       "hi": [
+        "ego",
+        5
+       ]
+      }
+     },
+     "sides": {
+      "first": {
+       "driver": "ego",
+       "steps": [
+        {
+         "fx": "energy",
+         "n": -8
+        },
+        {
+         "fx": "stat",
+         "k": "endurance",
+         "n": 0.4
+        },
+        {
+         "tell": {
+          "text": "{other} got on the treadmill next to {n} and set it one km/h faster. {n} matched it. Neither will admit there was a race. There was a race.",
+          "drama": 4,
+          "scene": {
+           "kind": "card",
+           "location": "gym",
+           "pose": "run",
+           "emote": "sweat",
+           "caption": "There was no race. There was a race."
+          }
+         }
+        }
+       ]
+      },
+      "second": {
+       "driver": "ego",
+       "steps": [
+        {
+         "fx": "energy",
+         "n": -8
+        },
+        {
+         "fx": "stat",
+         "k": "endurance",
+         "n": 0.4
+        },
+        {
+         "tell": {
+          "text": "{n} got on the treadmill next to {other} and set it one km/h faster. {other} matched it. Neither will admit there was a race. There was a race.",
+          "drama": 4,
+          "scene": {
+           "kind": "card",
+           "location": "gym",
+           "pose": "run",
+           "emote": "sweat",
+           "caption": "There was no race. There was a race."
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "podcast",
+     "weight": {
+      "first": {
+       "hi": [
+        "discipline"
+       ]
+      },
+      "second": {
+       "hi": [
+        "sociability",
+        0,
+        0.5
+       ]
+      }
+     },
+     "sides": {
+      "first": {
+       "driver": "discipline",
+       "steps": [
+        {
+         "fx": "stat",
+         "k": "endurance",
+         "n": 0.3
+        },
+        {
+         "tell": {
+          "text": "{n} ran next to {other} for 40 minutes. They were listening to the same podcast and laughed at the same joke. Neither said a word.",
+          "drama": 2
+         }
+        }
+       ]
+      },
+      "second": {
+       "driver": "sociability",
+       "steps": [
+        {
+         "fx": "mood",
+         "n": 2
+        },
+        {
+         "tell": {
+          "text": "{n} ran next to {other} for 40 minutes. They were listening to the same podcast and laughed at the same joke. Neither said a word.",
+          "drama": 2
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "shared-party",
+   "title": "Same Party",
+   "location": "party",
+   "chance": 0.18,
+   "roles": {
+    "host": {
+     "when": {
+      "activity": "social"
+     }
+    },
+    "guest": {
+     "when": {
+      "activity": "social"
+     }
+    }
+   },
+   "options": [
+    {
+     "id": "arm-wrestle",
+     "weight": {
+      "host": {
+       "+": [
+        {
+         "*": [
+          "slider.ego",
+          0.5
+         ]
+        },
+        {
+         "*": [
+          "slider.recklessness",
+          0.5
+         ]
+        }
+       ]
+      },
+      "guest": {
+       "hi": [
+        "ego",
+        0,
+        0.5
+       ]
+      }
+     },
+     "sides": {
+      "host": {
+       "driver": "ego",
+       "steps": [
+        {
+         "fx": "mood",
+         "n": 4
+        },
+        {
+         "fx": "energy",
+         "n": -6
+        },
+        {
+         "tell": {
+          "text": "At a party, {n} recognised {other} from the gym and challenged {other} to arm-wrestle on the kitchen counter. The counter lost.",
+          "drama": 4,
+          "scene": {
+           "kind": "card",
+           "location": "party",
+           "pose": "flex",
+           "emote": "music",
+           "caption": "Arm-wrestling on the counter. The counter lost."
+          }
+         }
+        }
+       ]
+      },
+      "guest": {
+       "driver": "ego",
+       "steps": [
+        {
+         "fx": "mood",
+         "n": 4
+        },
+        {
+         "fx": "energy",
+         "n": -6
+        },
+        {
+         "tell": {
+          "text": "At a party, {other} recognised {n} from the gym and challenged {n} to arm-wrestle on the kitchen counter. The counter lost.",
+          "drama": 4,
+          "scene": {
+           "kind": "card",
+           "location": "party",
+           "pose": "flex",
+           "emote": "music",
+           "caption": "Arm-wrestling on the counter. The counter lost."
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "gym-talk",
+     "weight": {
+      "host": {
+       "hi": [
+        "sociability",
+        5
+       ]
+      },
+      "guest": {
+       "hi": [
+        "sociability",
+        5
+       ]
+      }
+     },
+     "sides": {
+      "host": {
+       "driver": "sociability",
+       "steps": [
+        {
+         "fx": "mood",
+         "n": 5
+        },
+        {
+         "tell": {
+          "text": "{n} met {other} at a party. They talked about the gym for two hours while everyone else slowly moved to another room.",
+          "drama": 3
+         }
+        }
+       ]
+      },
+      "guest": {
+       "driver": "sociability",
+       "steps": [
+        {
+         "fx": "mood",
+         "n": 5
+        },
+        {
+         "tell": {
+          "text": "{n} met {other} at a party. They talked about the gym for two hours while everyone else slowly moved to another room.",
+          "drama": 3
+         }
+        }
+       ]
+      }
+     }
     }
    ]
   }

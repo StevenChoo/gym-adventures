@@ -71,6 +71,8 @@ export interface Ctx extends Pronouns {
   f(k: string): number; // flag value, 0 if unset
   has(q: QuirkId): boolean;
   pendingInjury: boolean;
+  /** The other athlete's name, inside a shared storylet. */
+  other?: string;
 }
 
 export interface Outcome {

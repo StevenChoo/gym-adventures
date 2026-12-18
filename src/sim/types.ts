@@ -64,6 +64,13 @@ export interface SceneSpec {
   fieldSize?: number;
 }
 
+/** The other athlete in a shared storylet, and that athlete's entry for it. */
+export interface SharedWith {
+  id: string;
+  name: string;
+  entry: string;
+}
+
 export interface LogEntry {
   id: string;
   season: number;
@@ -77,7 +84,17 @@ export interface LogEntry {
   deltas: Record<string, number>;
   scene?: SceneSpec;
   drama: number;
+  /** Set when the entry is a shared storylet. */
+  with?: SharedWith;
+  /** Online only: the date (YYYY-MM-DD, town time) from which the entry is shown. */
+  release?: string;
 }
+
+export const TEMPTATIONS = ['junk-food', 'late-nights', 'shady-supplements', 'max-outs'] as const;
+export type Temptation = (typeof TEMPTATIONS)[number];
+
+/** The coach's one intervention for the coming week. */
+export type Intervention = { kind: 'pep' } | { kind: 'veto'; temptation: Temptation } | { kind: 'rest' };
 
 export interface SeasonResult {
   season: number;
@@ -88,6 +105,10 @@ export interface SeasonResult {
 
 export interface GameState {
   version: 1;
+  /** Identifies the athlete in a town. */
+  id?: string;
+  /** A simulated athlete in an offline town. */
+  bot?: boolean;
   seed: number;
   season: number;
   week: number; // 1..SEASON_WEEKS
@@ -99,6 +120,8 @@ export interface GameState {
   /** Storylet id -> absolute week index of its last firing. */
   seen: Record<string, number>;
   plan: Activity[]; // 7 entries, Monday first
+  /** Spent before the week is played; cleared after it. */
+  intervention?: Intervention;
   history: LogEntry[];
   weeks: WeekSummary[];
   results: SeasonResult[];

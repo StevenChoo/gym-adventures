@@ -42,14 +42,16 @@ export type Cond =
   | { quirk: QuirkId }
   | { flag: string }
   | { planHas: Activity }
+  | { activity: Activity }
+  | { archetype: string }
   | { pendingInjury: true }
   | { var: string }
   | { chance: Num }
   | { canLift: Num };
 
 /**
- * Text. A literal string may hold placeholders: {n} for the name, {he} {He} {his} {His} {him} {himself} for pronouns, and
- * {<var>} for a let variable.
+ * Text. A literal string may hold placeholders: {n} for the name, {he} {He} {his} {His} {him} {himself} for pronouns,
+ * {<var>} for a let variable, and {other} for the other athlete's name inside a shared storylet.
  */
 export type Str =
   | string
@@ -110,13 +112,59 @@ export interface StoryletData {
   options: OptionData[];
 }
 
+/** One side of a shared storylet's option: what happens to the athlete in that role. */
+export interface SharedSideData {
+  driver?: SliderKey | QuirkId;
+  steps: Step[];
+}
+
+export interface SharedOptionData {
+  id: string;
+  /** One weight per role; the option's weight is their sum, so both athletes' sliders count. */
+  weight: Record<string, Num>;
+  sides: Record<string, SharedSideData>;
+}
+
+/** A storylet two athletes of different players share: two roles, one outcome, two points of view. */
+export interface SharedData {
+  id: string;
+  title: string;
+  location: Storylet['location'];
+  /** Chance it fires when both roles can be filled on a day. Default 0.35. */
+  chance?: number;
+  cooldown?: number;
+  once?: boolean;
+  roles: Record<string, { when?: Cond }>;
+  options: SharedOptionData[];
+}
+
 export interface Pack {
   id: string;
   version: number;
   minEngine: number;
+  title?: string;
+  description?: string;
   /** Shared text pieces, referenced with { "snippet": name }. */
   snippets?: Record<string, Str>;
   storylets: StoryletData[];
+  shared?: SharedData[];
+}
+
+/** A compiled shared storylet. Roles are evaluated per athlete, before the week is played. */
+export interface SharedStorylet {
+  id: string;
+  title: string;
+  location: Storylet['location'];
+  chance: number;
+  cooldown: number;
+  once: boolean;
+  roles: [string, string];
+  when: Record<string, (c: Ctx) => boolean>;
+  options: {
+    id: string;
+    weight: Record<string, (c: Ctx) => number>;
+    sides: Record<string, { driver?: SliderKey | QuirkId; run: (c: Ctx) => Outcome }>;
+  }[];
 }
 
 export type Hook = (c: Ctx) => Outcome;
@@ -129,6 +177,7 @@ const QUIRK_IDS = ['skipsLegDay', 'mirrorChecker', 'proteinEvangelist'];
 const LOCATIONS = ['home', 'gym', 'party', 'park', 'stage'];
 const EMOTES = ['!', '?', 'love', 'angry', 'sweat', 'zzz', 'money', 'music', 'star', 'skull'];
 const POSES = ['idle', 'flex', 'slump', 'run'];
+const ARCHETYPES = ['gymBro'];
 const PRONOUN_KEYS = ['n', 'he', 'He', 'his', 'His', 'him', 'himself'];
 const SCALAR_REFS = ['energy', 'mood', 'money', 'injuryDays', 'benchPr', 'week', 'day', 'abs'];
 const CMP = ['>', '>=', '<', '<=', '==', '!='];
@@ -142,6 +191,8 @@ class Checker {
   snippets = new Set<string>();
   /** Inside a weight or a when: no randomness allowed. */
   pure = false;
+  /** Inside a shared storylet: {other} is allowed. */
+  shared = false;
 
   err(path: string, msg: string) {
     this.errors.push(`${path}: ${msg}`);
@@ -201,8 +252,10 @@ class Checker {
       if (!QUIRK_IDS.includes(a as string)) this.err(path, `unknown quirk "${String(a)}"`);
     } else if (k === 'flag') {
       if (typeof a !== 'string') this.err(path, 'flag needs a name');
-    } else if (k === 'planHas') {
+    } else if (k === 'planHas' || k === 'activity') {
       if (!(ACTIVITIES as readonly string[]).includes(a as string)) this.err(path, `unknown activity "${String(a)}"`);
+    } else if (k === 'archetype') {
+      if (!ARCHETYPES.includes(a as string)) this.err(path, `unknown archetype "${String(a)}"`);
     } else if (k === 'pendingInjury') {
       if (a !== true) this.err(path, 'pendingInjury must be true');
     } else if (k === 'var') {
@@ -216,7 +269,7 @@ class Checker {
   str(path: string, v: unknown): void {
     if (typeof v === 'string') {
       for (const m of v.matchAll(/\{([^}]*)\}/g)) {
-        if (!PRONOUN_KEYS.includes(m[1]) && !this.vars.has(m[1])) this.err(path, `unknown placeholder {${m[1]}}`);
+        if (!PRONOUN_KEYS.includes(m[1]) && !this.vars.has(m[1]) && !(this.shared && m[1] === 'other')) this.err(path, `unknown placeholder {${m[1]}}`);
       }
       return;
     }
@@ -382,7 +435,64 @@ export function validatePack(input: unknown, hooks: Record<string, Hook> = {}): 
       } else if (!ch.steps(`${op}.steps`, o.steps)) ch.err(op, 'every path must end in a tell');
     });
   });
+  if ('shared' in input) {
+    if (!Array.isArray(input.shared)) ch.err('pack.shared', 'expected a list');
+    else input.shared.forEach((sh, i) => checkShared(ch, sh, i, ids));
+  }
   return ch.errors.length ? { ok: false, errors: ch.errors } : { ok: true, pack: input as unknown as Pack };
+}
+
+function checkShared(ch: Checker, sh: unknown, i: number, ids: Set<string>) {
+  const p = isObj(sh) && typeof sh.id === 'string' ? sh.id : `shared[${i}]`;
+  if (!isObj(sh)) return ch.err(p, 'expected a shared storylet');
+  if (typeof sh.id !== 'string' || !sh.id) ch.err(p, 'missing id');
+  else if (ids.has(sh.id)) ch.err(p, 'duplicate id');
+  ids.add(sh.id as string);
+  if (typeof sh.title !== 'string') ch.err(p, 'missing title');
+  if (!LOCATIONS.includes(sh.location as string)) ch.err(p, `unknown location "${String(sh.location)}"`);
+  if ('chance' in sh && (typeof sh.chance !== 'number' || sh.chance < 0 || sh.chance > 1)) ch.err(p, 'chance must be between 0 and 1');
+  if ('cooldown' in sh && typeof sh.cooldown !== 'number') ch.err(p, 'cooldown must be a number');
+  if ('once' in sh && typeof sh.once !== 'boolean') ch.err(p, 'once must be true or false');
+  if (!isObj(sh.roles) || Object.keys(sh.roles).length !== 2) return ch.err(p, 'needs exactly two roles');
+  const roles = Object.keys(sh.roles);
+  ch.shared = true;
+  for (const r of roles) {
+    const role = sh.roles[r];
+    if (!isObj(role)) {
+      ch.err(`${p}.roles.${r}`, 'expected a role');
+      continue;
+    }
+    ch.pure = true;
+    ch.vars = new Set();
+    if ('when' in role) ch.cond(`${p}.roles.${r}.when`, role.when);
+  }
+  if (!Array.isArray(sh.options) || sh.options.length === 0) {
+    ch.shared = false;
+    return ch.err(p, 'needs at least one option');
+  }
+  const optIds = new Set<string>();
+  sh.options.forEach((o, j) => {
+    const op = `${p}.${isObj(o) && typeof o.id === 'string' ? o.id : `options[${j}]`}`;
+    if (!isObj(o)) return ch.err(op, 'expected an option');
+    if (typeof o.id !== 'string' || optIds.has(o.id)) ch.err(op, 'missing or duplicate id');
+    optIds.add(o.id as string);
+    if (!isObj(o.weight) || !isObj(o.sides)) return ch.err(op, 'needs a weight and a side for each role');
+    for (const r of roles) {
+      ch.pure = true;
+      ch.vars = new Set();
+      if (!(r in o.weight)) ch.err(op, `no weight for role ${r}`);
+      else ch.num(`${op}.weight.${r}`, o.weight[r]);
+      ch.pure = false;
+      const side = o.sides[r];
+      if (!isObj(side)) {
+        ch.err(op, `no side for role ${r}`);
+        continue;
+      }
+      if ('driver' in side && ![...SLIDER_KEYS, ...QUIRK_IDS].includes(side.driver as string)) ch.err(op, `unknown driver "${String(side.driver)}"`);
+      if (!ch.steps(`${op}.sides.${r}.steps`, side.steps)) ch.err(`${op}.sides.${r}`, 'every path must end in a tell');
+    }
+  });
+  ch.shared = false;
 }
 
 // ── Interpretation ──────────────────────────────────────────────────────────
@@ -467,6 +577,8 @@ export function cond(r: Run, v: Cond): boolean {
   if ('quirk' in v) return r.c.has(v.quirk);
   if ('flag' in v) return r.c.f(v.flag) !== 0;
   if ('planHas' in v) return r.c.s.plan.includes(v.planHas);
+  if ('activity' in v) return r.c.day_kind === v.activity;
+  if ('archetype' in v) return r.c.a.archetype === v.archetype;
   if ('pendingInjury' in v) return r.c.pendingInjury;
   if ('var' in v) return Boolean(r.vars.get(v.var));
   if ('chance' in v) return r.c.rng.chance(num(r, v.chance));
@@ -477,6 +589,7 @@ export function cond(r: Run, v: Cond): boolean {
 function fill(r: Run, text: string): string {
   return text.replace(/\{([^}]*)\}/g, (_, k: string) => {
     if (k === 'n') return r.c.n;
+    if (k === 'other' && r.c.other !== undefined) return r.c.other;
     if (k in PRONOUN_SET) return r.c[k as keyof typeof PRONOUN_SET];
     return String(r.vars.get(k));
   });
@@ -559,6 +672,93 @@ function exec(r: Run, steps: Step[]): void {
   }
 }
 
+function runner(id: string, steps: Step[], snippets: Record<string, Str>) {
+  return (c: Ctx): Outcome => {
+    const r: Run = { c, vars: new Map(), snippets };
+    exec(r, steps);
+    if (!r.outcome) throw new Error(`${id} ended without a tell`);
+    return r.outcome;
+  };
+}
+
+/** Turn a validated pack's shared storylets into their runtime form. */
+export function compileShared(pack: Pack): SharedStorylet[] {
+  const snippets = pack.snippets ?? {};
+  const pure = (c: Ctx): Run => ({ c, vars: new Map(), snippets });
+  return (pack.shared ?? []).map((d) => {
+    const roles = Object.keys(d.roles) as [string, string];
+    const when: Record<string, (c: Ctx) => boolean> = {};
+    for (const r of roles) {
+      const w = d.roles[r].when;
+      when[r] = w === undefined ? () => true : (c) => cond(pure(c), w);
+    }
+    return {
+      id: d.id,
+      title: d.title,
+      location: d.location,
+      chance: d.chance ?? 0.35,
+      cooldown: d.cooldown ?? 3,
+      once: d.once ?? false,
+      roles,
+      when,
+      options: d.options.map((o) => ({
+        id: o.id,
+        weight: Object.fromEntries(roles.map((r) => [r, (c: Ctx) => num(pure(c), o.weight[r])])),
+        sides: Object.fromEntries(
+          roles.map((r) => {
+            const side = o.sides[r];
+            return [r, { ...(side.driver ? { driver: side.driver } : {}), run: runner(`${d.id}.${o.id}.${r}`, side.steps, snippets) }];
+          }),
+        ),
+      })),
+    };
+  });
+}
+
+export interface LoadedPacks {
+  storylets: Storylet[];
+  shared: SharedStorylet[];
+  /** The packs in play, in order: base first, then by id. */
+  packs: { id: string; version: number }[];
+  /** Packs that were left out, and why. */
+  rejected: { id: string; errors: string[] }[];
+}
+
+/**
+ * Load several packs together. The first pack is the base; the others follow in id order, so the result does not depend on
+ * install order. A pack that fails validation, repeats a pack id, or reuses a storylet id is left out whole.
+ */
+export function loadPacks(packs: unknown[], hooks: Record<string, Hook> = {}): LoadedPacks {
+  const out: LoadedPacks = { storylets: [], shared: [], packs: [], rejected: [] };
+  const [base, ...rest] = packs;
+  const ordered = [base, ...rest.sort((a, b) => String(isObj(a) ? a.id : '').localeCompare(String(isObj(b) ? b.id : '')))];
+  const seenIds = new Set<string>();
+  for (const raw of ordered) {
+    const id = isObj(raw) && typeof raw.id === 'string' ? raw.id : '?';
+    const check = validatePack(raw, hooks);
+    if (!check.ok) {
+      out.rejected.push({ id, errors: check.errors });
+      continue;
+    }
+    if (out.packs.some((p) => p.id === id)) {
+      out.rejected.push({ id, errors: ['a pack with this id is already loaded'] });
+      continue;
+    }
+    const pack = check.pack;
+    const ids = [...pack.storylets.map((s) => s.id), ...(pack.shared ?? []).map((s) => s.id)];
+    const clash = ids.filter((x) => seenIds.has(x));
+    if (clash.length) {
+      out.rejected.push({ id, errors: clash.map((x) => `storylet id "${x}" is already used by another pack`) });
+      continue;
+    }
+    ids.forEach((x) => seenIds.add(x));
+    out.storylets.push(...compilePack(pack, hooks));
+    out.shared.push(...compileShared(pack));
+    out.packs.push({ id: pack.id, version: pack.version });
+  }
+  return out;
+}
+
 /** Turn a validated pack into the storylets the engine plays. */
 export function compilePack(pack: Pack, hooks: Record<string, Hook> = {}): Storylet[] {
   const snippets = pack.snippets ?? {};
@@ -572,14 +772,7 @@ export function compilePack(pack: Pack, hooks: Record<string, Hook> = {}): Story
         const opt: Option = {
           id: o.id,
           weight: (c) => num(pure(c), o.weight),
-          run: o.hook
-            ? hooks[o.hook]
-            : (c) => {
-                const r: Run = { c, vars: new Map(), snippets };
-                exec(r, o.steps ?? []);
-                if (!r.outcome) throw new Error(`${d.id}.${o.id} ended without a tell`);
-                return r.outcome;
-              },
+          run: o.hook ? hooks[o.hook] : runner(`${d.id}.${o.id}`, o.steps ?? [], snippets),
         };
         if (o.driver) opt.driver = o.driver;
         return opt;

@@ -2,16 +2,23 @@
 // structured log entries. Deterministic for a given state: no Date, no Math.random.
 import { hashSeed, makeRng, type Rng } from './rng';
 import { absWeek, driverFor, makeFx, pronouns, type Ctx, type Storylet } from './storylet';
-import type { Activity, DayKind, GameState, LogEntry, Sex, WeekSummary } from './types';
-import { compilePack, validatePack } from './pack';
+import type { Activity, DayKind, GameState, LogEntry, Sex, SharedWith, WeekSummary } from './types';
+import { loadPacks, type LoadedPacks, type SharedStorylet } from './pack';
 import { SEASON_WEEKS, calendarFor } from '../content/calendar';
 import { HOOKS } from '../content/hooks';
+import { COACH_TEXT, TEMPTATION_META } from '../content/coach';
 import BASE_PACK from '../content/packs/base.json';
 
-const checked = validatePack(BASE_PACK, HOOKS);
-if (!checked.ok) throw new Error(`The base story pack is invalid:\n${checked.errors.join('\n')}`);
-export const ALL_STORYLETS: Storylet[] = compilePack(checked.pack, HOOKS);
-const BY_ID = new Map(ALL_STORYLETS.map((s) => [s.id, s]));
+/** Load the base pack plus any installed packs. The base pack must load; other packs are left out when invalid. */
+export function loadStory(extra: unknown[] = []): LoadedPacks {
+  const loaded = loadPacks([BASE_PACK, ...extra], HOOKS);
+  if (loaded.rejected.some((r) => r.id === 'base')) throw new Error(`The base story pack is invalid:\n${loaded.rejected[0].errors.join('\n')}`);
+  return loaded;
+}
+
+export const BASE_STORY = loadStory();
+export const ALL_STORYLETS: Storylet[] = BASE_STORY.storylets;
+export const ALL_SHARED: SharedStorylet[] = BASE_STORY.shared;
 
 export const DEFAULT_PLAN: Activity[] = ['heavy', 'technique', 'rest', 'heavy', 'social', 'cardio', 'mealprep'];
 export const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -66,9 +73,18 @@ function eligible(st: Storylet, c: Ctx): boolean {
   return st.when ? st.when(c) : true;
 }
 
-function runStorylet(st: Storylet, c: Ctx, rng: Rng): LogEntry {
-  const choice = rng.weighted(st.options.map((o) => ({ item: o, w: o.weight(c) }))) ?? st.options[0];
+function runStorylet(st: Storylet, c: Ctx, rng: Rng, vetoed: string[] = []): LogEntry {
+  const weighted = st.options.map((o) => ({ item: o, w: o.weight(c) }));
+  // A veto refuses one temptation, but only when the athlete has another way out; then the entry shows the coach's hand.
+  let veto = false;
+  const blocked = weighted.filter((x) => vetoed.includes(`${st.id}.${x.item.id}`) && x.w > 0);
+  if (blocked.length && weighted.some((x) => !blocked.includes(x) && x.w > 0)) {
+    blocked.forEach((x) => (x.w = 0));
+    veto = true;
+  }
+  const choice = rng.weighted(weighted) ?? st.options[0];
   const drivers = choice.driver ? [driverFor(choice.driver, c.a)] : [];
+  if (veto) drivers.push({ kind: 'state', key: 'veto', label: COACH_TEXT.veto });
   const deltas: Record<string, number> = {};
   c.fx = makeFx(c.s, deltas);
   const out = choice.run(c);
@@ -133,8 +149,99 @@ function applyActivity(c: Ctx, nutrition: number): boolean {
   }
 }
 
-export function playWeek(input: GameState): WeekResult {
+/** A shared storylet planned for one athlete this week, by the town tick. */
+export interface SharedAssignment {
+  day: number;
+  storylet: SharedStorylet;
+  role: string;
+  option: string;
+  with: SharedWith;
+}
+
+export interface WeekOptions {
+  /** The storylets in play. Default: the base pack. */
+  storylets?: Storylet[];
+  shared?: SharedAssignment;
+}
+
+const TRAINING_DAYS: Activity[] = ['heavy', 'technique', 'cardio'];
+
+function fillText(c: Ctx, text: string): string {
+  return text.replace(/\{(\w+)\}/g, (_, k: string) => (k === 'n' ? c.n : String((c as unknown as Record<string, string>)[k])));
+}
+
+function coachEntry(c: Ctx, storylet: string, title: string, text: string, drama: number, deltas: Record<string, number>, caption?: string): LogEntry {
+  return {
+    id: `${c.s.season}-${c.week}-${c.day}-${storylet}`,
+    season: c.s.season,
+    week: c.week,
+    day: c.day,
+    storylet,
+    option: 'coach',
+    title,
+    text: fillText(c, text),
+    drivers: [{ kind: 'state', key: 'coach', label: 'Coach' }],
+    deltas,
+    ...(caption ? { scene: { kind: 'card' as const, location: 'gym' as const, pose: 'flex' as const, emote: '!' as const, caption: fillText(c, caption) } } : {}),
+    drama,
+  };
+}
+
+function runShared(a: SharedAssignment, c: Ctx): LogEntry {
+  const st = a.storylet;
+  const opt = st.options.find((o) => o.id === a.option)!;
+  const side = opt.sides[a.role];
+  const deltas: Record<string, number> = {};
+  c.fx = makeFx(c.s, deltas);
+  c.other = a.with.name;
+  const out = side.run(c);
+  c.other = undefined;
+  c.s.seen[st.id] = c.abs;
+  return {
+    id: sharedEntryId(c.s, c.day, st.id),
+    season: c.s.season,
+    week: c.week,
+    day: c.day,
+    storylet: st.id,
+    option: `${opt.id}.${a.role}`,
+    title: st.title,
+    text: out.text,
+    drivers: [...(side.driver ? [driverFor(side.driver, c.a)] : []), ...(out.drivers ?? [])],
+    deltas,
+    scene: out.scene,
+    drama: out.drama ?? 3,
+    with: a.with,
+  };
+}
+
+/** The id a shared entry will get, known before the week is played so both sides can link to each other. */
+export const sharedEntryId = (s: GameState, day: number, storylet: string) => `${s.season}-${s.week}-${day}-${storylet}`;
+
+/** A context for evaluating conditions before the week is played (for shared storylet roles). No effects, no randomness. */
+export function planningCtx(s: GameState, day: number): Ctx {
+  const cal = calendarFor(s.week, day);
+  const noop = makeFx(structuredClone(s), {});
+  return {
+    ...pronouns(s.athlete.sex ?? 'male'),
+    s,
+    a: s.athlete,
+    n: s.athlete.name,
+    week: s.week,
+    day,
+    abs: absWeek(s),
+    day_kind: cal ? 'event' : s.plan[day],
+    rng: makeRng(0),
+    fx: noop,
+    f: (k) => s.flags[k] ?? 0,
+    has: (q) => s.athlete.quirks.includes(q),
+    pendingInjury: false,
+  };
+}
+
+export function playWeek(input: GameState, opts: WeekOptions = {}): WeekResult {
   const s: GameState = structuredClone(input);
+  const storylets = opts.storylets ?? ALL_STORYLETS;
+  const byId = new Map(storylets.map((x) => [x.id, x]));
   if (s.seasonOver) return { state: s, entries: [], summary: { season: s.season, week: s.week, days: [], deltas: {} } };
 
   const rng = makeRng(hashSeed(s.seed, s.season, s.week));
@@ -144,10 +251,23 @@ export function playWeek(input: GameState): WeekResult {
   const mealprep = s.plan.includes('mealprep');
   const nutrition = mealprep ? 1.15 : 0.9;
   let randomCount = 0;
+  const coach = s.intervention;
+  delete s.intervention;
+  const vetoed = coach?.kind === 'veto' ? TEMPTATION_META[coach.temptation].options : [];
+  const plan = [...s.plan];
+  let restChanged = false;
+  if (coach?.kind === 'rest') {
+    for (let d = 4; d < 7; d++) {
+      if (TRAINING_DAYS.includes(plan[d]) && !calendarFor(s.week, d)) {
+        plan[d] = 'rest';
+        restChanged = true;
+      }
+    }
+  }
 
   for (let day = 0; day < 7; day++) {
     const cal = calendarFor(s.week, day);
-    const kind: DayKind = cal ? 'event' : s.plan[day];
+    const kind: DayKind = cal ? 'event' : plan[day];
     days.push(kind);
     const ctx: Ctx = {
       ...pronouns(s.athlete.sex ?? 'male'),
@@ -165,22 +285,36 @@ export function playWeek(input: GameState): WeekResult {
       pendingInjury: false,
     };
 
+    if (day === 0 && coach?.kind === 'pep') {
+      const before = s.athlete.mood;
+      const d: Record<string, number> = {};
+      makeFx(s, d).mood(10);
+      if (before < 55) entries.push(coachEntry(ctx, 'coach-pep', COACH_TEXT.pep.title, COACH_TEXT.pep.text, 3, d, COACH_TEXT.pep.caption));
+      else for (const [k, v] of Object.entries(d)) weekDeltas[k] = (weekDeltas[k] ?? 0) + v;
+    }
+    if (day === 4 && restChanged) entries.push(coachEntry(ctx, 'coach-rest', COACH_TEXT.rest.title, COACH_TEXT.rest.text, 2, {}));
+
+    const sharedToday = opts.shared && opts.shared.day === day && !cal ? opts.shared : undefined;
     if (cal) {
-      const st = BY_ID.get(cal.storylet);
-      if (st) entries.push(runStorylet(st, ctx, rng));
+      const st = byId.get(cal.storylet);
+      if (st) entries.push(runStorylet(st, ctx, rng, vetoed));
     } else {
       ctx.pendingInjury = applyActivity(ctx, nutrition);
-      const priority = ALL_STORYLETS.filter((st) => st.priority && eligible(st, ctx));
+      if (sharedToday) {
+        entries.push(runShared(sharedToday, ctx));
+        randomCount++;
+      }
+      const priority = storylets.filter((st) => st.priority && eligible(st, ctx));
       if (priority.length > 0) {
         const st = rng.weighted(priority.map((p) => ({ item: p, w: p.weight ? p.weight(ctx) : 1 })))!;
-        entries.push(runStorylet(st, ctx, rng));
-      } else if (randomCount < MAX_RANDOM_PER_WEEK) {
+        entries.push(runStorylet(st, ctx, rng, vetoed));
+      } else if (!sharedToday && randomCount < MAX_RANDOM_PER_WEEK) {
         const p = randomCount === 0 && day >= 5 ? 1 : randomCount < 2 && day >= 4 ? 0.95 : randomCount >= 4 ? 0.15 : 0.55;
         if (rng.chance(p)) {
-          const pool = ALL_STORYLETS.filter((st) => !st.priority && eligible(st, ctx));
+          const pool = storylets.filter((st) => !st.priority && eligible(st, ctx));
           const st = rng.weighted(pool.map((p2) => ({ item: p2, w: p2.weight ? p2.weight(ctx) : 3 })));
           if (st) {
-            entries.push(runStorylet(st, ctx, rng));
+            entries.push(runStorylet(st, ctx, rng, vetoed));
             randomCount++;
           }
         }
